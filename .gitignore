@@ -1,0 +1,10 @@
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+data/*.db
+outbox/*.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.DS_Store
