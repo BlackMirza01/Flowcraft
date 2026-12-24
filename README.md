@@ -38,3 +38,7 @@ Covers cycle rejection, Jinja sandbox dunders, schedule lock/no double-fire, web
 - HTTP nodes refuse private/loopback IPs by default
 - Emails land in `outbox/`; Slack just logs
 - Credentials are Fernet-encrypted at rest
+
+## About the code
+
+This project was made with AI assistance. All fixing and code review was done by me ([BlackMirza01](https://github.com/BlackMirza01)).
