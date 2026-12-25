@@ -2,6 +2,30 @@
 
 I built a small DIY workflow engine — canvas editor, in-process runner, cron scheduler, and signed webhooks. Not a wrapper around someone else's automation tool; this *is* the engine.
 
+## What was fixed and improved
+
+After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
+
+**Security**
+
+- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
+- Login attempts are limited to 5 failures per 15 minutes for each address and email.
+- HTTP nodes connect to the exact address that was validated, which closes a DNS rebinding hole in the private network block.
+- Workflow expressions have size limits, so a hostile template cannot exhaust memory or CPU.
+- Webhook secrets are compared in constant time, request bodies are capped, and sensitive headers are not stored.
+- Password hashing was raised to 600,000 PBKDF2 iterations.
+- The server listens on `127.0.0.1` by default instead of every network interface.
+
+**Setup and packages**
+
+- Demo data is created only when asked for, not on every startup.
+
+**Testing**
+
+- 29 automated backend tests pass, including new ones for these fixes.
+- The app was started from a clean copy, then checked for page loading, login, rejected wrong passwords and API responses.
+- GitHub Actions runs linting, tests, dependency audits and a secret scan on every push.
+
 ## Run it
 
 ```bash
