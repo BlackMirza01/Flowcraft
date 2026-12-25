@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import secrets
 
+from flowcraft.config import get_settings
 from flowcraft.database import SessionLocal, init_db
 from flowcraft.models import Role, Schedule, User, Webhook, Workflow
 from flowcraft.scheduler import compute_next
@@ -18,7 +18,7 @@ def seed(demo_password: str | None = None) -> None:
     init_db()
     db = SessionLocal()
     try:
-        demo_password = demo_password or os.environ.get("FLOWCRAFT_DEMO_PASSWORD") or secrets.token_urlsafe(12)
+        demo_password = demo_password or get_settings().demo_password or secrets.token_urlsafe(12)
         pw_hash = hash_password(demo_password)
         users = [
             ("admin@flowcraft.local", Role.admin),

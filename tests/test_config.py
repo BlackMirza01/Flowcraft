@@ -34,3 +34,10 @@ def test_invalid_fernet_key_is_rejected(monkeypatch):
 def test_valid_settings_load(monkeypatch):
     _env(monkeypatch)
     assert Settings(_env_file=None).seed_demo_data is False
+
+
+def test_demo_password_is_read_from_env_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("FLOWCRAFT_DEMO_PASSWORD", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text(f"FLOWCRAFT_SECRET_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nFLOWCRAFT_FERNET_KEY={Fernet.generate_key().decode()}\nFLOWCRAFT_DEMO_PASSWORD=from-env-file\n")
+    assert Settings(_env_file=env_file).demo_password == "from-env-file"
