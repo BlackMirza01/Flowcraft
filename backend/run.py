@@ -1,4 +1,6 @@
 import uvicorn
+from flowcraft.config import get_settings
 
 if __name__ == "__main__":
-    uvicorn.run("flowcraft.main:app", host="0.0.0.0", port=8103, reload=False)
+    settings = get_settings()
+    uvicorn.run("flowcraft.main:app", host=settings.host, port=settings.port, reload=False)

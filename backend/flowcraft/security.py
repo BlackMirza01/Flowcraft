@@ -11,8 +11,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from flowcraft.config import get_settings
 from flowcraft.models import Role
 
-# Same recipe as TaskForge — slow hash, no extra deps.
-_HASH_ITERS = 390_000
+# PBKDF2-HMAC-SHA256 work factor (OWASP guidance). Stored hashes carry their own count.
+_HASH_ITERS = 600_000
 
 
 def hash_password(password: str) -> str:

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import secrets
 
 from flowcraft.database import SessionLocal, init_db
 from flowcraft.models import Role, Schedule, User, Webhook, Workflow
@@ -12,18 +14,22 @@ from flowcraft.templates_data import ALL_TEMPLATES, API_COMPARE, ORDERS_TO_SLACK
 log = logging.getLogger("flowcraft.seed")
 
 
-def seed() -> None:
+def seed(demo_password: str | None = None) -> None:
     init_db()
     db = SessionLocal()
     try:
+        demo_password = demo_password or os.environ.get("FLOWCRAFT_DEMO_PASSWORD") or secrets.token_urlsafe(12)
+        pw_hash = hash_password(demo_password)
         users = [
-            ("admin@flowcraft.local", "password123", Role.admin),
-            ("builder@flowcraft.local", "password123", Role.builder),
-            ("viewer@flowcraft.local", "password123", Role.viewer),
+            ("admin@flowcraft.local", Role.admin),
+            ("builder@flowcraft.local", Role.builder),
+            ("viewer@flowcraft.local", Role.viewer),
         ]
-        for email, pw, role in users:
+        created = False
+        for email, role in users:
             if not db.query(User).filter(User.email == email).first():
-                db.add(User(email=email, password_hash=hash_password(pw), role=role))
+                db.add(User(email=email, password_hash=pw_hash, role=role))
+                created = True
         db.commit()
 
         builder = db.query(User).filter(User.email == "builder@flowcraft.local").first()
@@ -91,8 +97,9 @@ def seed() -> None:
                 )
                 db.commit()
 
-        log.info("seed ok — login as builder@flowcraft.local / password123")
-        print("Seeded. Login: builder@flowcraft.local / password123")
+        log.info("seed ok")
+        if created:
+            print(f"Seeded. Demo users: admin@, builder@, viewer@flowcraft.local / {demo_password}")
     finally:
         db.close()
 

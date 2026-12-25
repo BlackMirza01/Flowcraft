@@ -19,7 +19,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
-    seed()
+    if get_settings().seed_demo_data:
+        seed()
     worker.start()
     scheduler.start()
     yield
@@ -31,12 +32,14 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="Flowcraft", version="0.1.0", lifespan=lifespan)
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+    if not origins:
+        raise RuntimeError("FLOWCRAFT_CORS_ORIGINS must list at least one origin")
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=origins or ["*"],
+        allow_origins=origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "X-Flowcraft-Secret"],
     )
     app.include_router(auth.router)
     app.include_router(workflows.router)

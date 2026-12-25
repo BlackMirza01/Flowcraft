@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from flowcraft.engine.nodes.base import NodeContext, NodeResult
 from flowcraft.engine.nodes import (
     delay,
     email_node,
@@ -13,6 +12,7 @@ from flowcraft.engine.nodes import (
     transform,
     triggers,
 )
+from flowcraft.engine.nodes.base import NodeContext, NodeResult
 
 NodeHandler = Callable[[NodeContext], NodeResult]
 
