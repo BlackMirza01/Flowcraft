@@ -6,8 +6,8 @@ type User = { email: string; role: string }
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
-  const [email, setEmail] = useState('builder@flowcraft.local')
-  const [password, setPassword] = useState('password123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [workflows, setWorkflows] = useState<Workflow[]>([])
   const [templates, setTemplates] = useState<Workflow[]>([])
   const [active, setActive] = useState<Workflow | null>(null)
