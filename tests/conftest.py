@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +14,8 @@ sys.path.insert(0, str(BACKEND))
 
 # Isolated temp DB for tests.
 TEST_DB = ROOT / "data" / "test_flowcraft.db"
+os.environ.setdefault("FLOWCRAFT_SECRET_KEY", "test-only-key-0123456789abcdef0123456789")
+os.environ.setdefault("FLOWCRAFT_FERNET_KEY", Fernet.generate_key().decode())
 os.environ["FLOWCRAFT_DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ["FLOWCRAFT_SCHEDULER_POLL_SECONDS"] = "60"
 os.environ["FLOWCRAFT_ALLOW_PRIVATE_HTTP"] = "false"
@@ -24,9 +27,10 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("FLOWCRAFT_DATABASE_URL", f"sqlite:///{db_path}")
 
     # Settings + engine are cached; rebuild for this DB.
-    from flowcraft import config, database, main as main_mod
-    from flowcraft import worker as worker_mod
+    from flowcraft import config, database
+    from flowcraft import main as main_mod
     from flowcraft import scheduler as sched_mod
+    from flowcraft import worker as worker_mod
 
     config.get_settings.cache_clear()
     database.engine = database._make_engine()
@@ -72,7 +76,7 @@ def client(tmp_path, monkeypatch):
     from flowcraft.main import create_app
     from flowcraft.seed import seed
 
-    seed()
+    seed(demo_password="password123")
     app = create_app()
     with TestClient(app) as c:
         yield c

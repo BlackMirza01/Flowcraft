@@ -24,7 +24,11 @@ def test_cycle_rejected(client: TestClient, auth_header: dict):
 
 
 def test_expression_sandbox_blocks_dunders():
-    from flowcraft.engine.expressions import ExpressionError, assert_safe_expression, render_expression
+    from flowcraft.engine.expressions import (
+        ExpressionError,
+        assert_safe_expression,
+        render_expression,
+    )
 
     with pytest.raises(ExpressionError):
         assert_safe_expression("{{ foo.__class__ }}")
