@@ -2,23 +2,20 @@
 
 I built a small DIY workflow engine — canvas editor, in-process runner, cron scheduler, and signed webhooks. Not a wrapper around someone else's automation tool; this *is* the engine.
 
-## What was fixed and improved
+## Challenges and fixes
 
 After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
 
-**Security**
-
-- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
-- Login attempts are limited to 5 failures per 15 minutes for each address and email.
-- HTTP nodes connect to the exact address that was validated, which closes a DNS rebinding hole in the private network block.
-- Workflow expressions have size limits, so a hostile template cannot exhaust memory or CPU.
-- Webhook secrets are compared in constant time, request bodies are capped, and sensitive headers are not stored.
-- Password hashing was raised to 600,000 PBKDF2 iterations.
-- The server listens on `127.0.0.1` by default instead of every network interface.
-
-**Setup and packages**
-
-- Demo data is created only when asked for, not on every startup.
+| Problem | Fix |
+|---|---|
+| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
+| Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
+| The private network block could be bypassed by DNS rebinding | HTTP nodes connect to the exact address that was validated |
+| A hostile template could exhaust memory or CPU | Workflow expressions have size limits |
+| Webhook handling was too permissive | Secrets are compared in constant time, bodies are capped and sensitive headers aren't stored |
+| Password hashing needed to be stronger | PBKDF2 was raised to 600,000 iterations |
+| The server listened on every network interface | It listens on `127.0.0.1` by default |
+| Demo data was created on every startup | It is created only when asked for |
 
 **Testing**
 
