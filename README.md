@@ -8,7 +8,6 @@ After the first version, the project went through a round of review, fixes and t
 
 | Problem | Fix |
 |---|---|
-| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
 | Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
 | The private network block could be bypassed by DNS rebinding | HTTP nodes connect to the exact address that was validated |
 | A hostile template could exhaust memory or CPU | Workflow expressions have size limits |
